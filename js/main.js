@@ -25,13 +25,43 @@ window.addEventListener("scroll", () => {
   header.classList.toggle("scrolled", window.scrollY > 10);
 });
 
-// 3. Destination slider arrows: scroll by one card
+// 3. Destination slider: moves on its own in an endless loop.
+//    It pauses while the visitor hovers or touches it, and the arrows still work.
 const slider = document.getElementById("destSlider");
+const originals = Array.from(slider.children);
+originals.forEach((card) => {                 // copy the cards once, so the loop has no gap
+  const copy = card.cloneNode(true);
+  copy.setAttribute("aria-hidden", "true");
+  slider.appendChild(copy);
+});
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let paused = false;
+const SPEED = 0.6;                            // pixels per frame (about 36 px per second)
+let pos = 0;
+
+function loopWidth() {                        // width of one full set of cards (including gaps)
+  return originals[originals.length - 1].offsetLeft + originals[0].offsetWidth + 20 - originals[0].offsetLeft;
+}
+function tick() {
+  if (!paused && !reduceMotion) {
+    pos += SPEED;
+    if (pos >= loopWidth()) pos -= loopWidth(); // jump back invisibly to the first set
+    slider.scrollLeft = pos;
+  }
+  requestAnimationFrame(tick);
+}
+slider.classList.add("auto");
+["mouseenter", "touchstart", "focusin"].forEach((e) => slider.addEventListener(e, () => (paused = true), { passive: true }));
+["mouseleave", "touchend", "focusout"].forEach((e) => slider.addEventListener(e, () => { pos = slider.scrollLeft; setTimeout(() => (paused = false), 1500); }, { passive: true }));
+requestAnimationFrame(tick);
+
 document.querySelectorAll(".round-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
-    const card = slider.querySelector(".dest-card");
-    const step = card.offsetWidth + 20; // card width + gap
-    slider.scrollBy({ left: step * Number(btn.dataset.dir), behavior: "smooth" });
+    const step = originals[0].offsetWidth + 20; // one card + gap
+    pos = (pos + step * Number(btn.dataset.dir) + loopWidth()) % loopWidth();
+    paused = true;
+    slider.scrollTo({ left: pos, behavior: "smooth" });
+    setTimeout(() => (paused = false), 2500);  // carry on moving after a short pause
   });
 });
 

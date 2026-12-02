@@ -369,3 +369,10 @@ html, body { overflow-x: clip; }
   .advisor { flex-direction: column; text-align: center; }
   .advisor-photo { width: 140px; height: 140px; }
 }
+
+/* New destinations */
+.sky-nz { background: linear-gradient(180deg, #7ec8e3 0%, #d9f1fb 100%); }
+.sky-kr { background: linear-gradient(180deg, #f7a8a8 0%, #fde4d0 100%); }
+.sky-de { background: linear-gradient(180deg, #8fa9d6 0%, #e6edf8 100%); }
+/* Auto-moving destination slider: no snapping while it glides */
+.dest-slider.auto { scroll-snap-type: none; scroll-behavior: auto; }
